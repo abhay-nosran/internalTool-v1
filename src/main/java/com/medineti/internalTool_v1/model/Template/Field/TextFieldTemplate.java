@@ -1,9 +1,10 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateResponse;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.TextFieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.TextFieldTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.Field;
 import com.medineti.internalTool_v1.model.Submission.TextField;
 import com.medineti.internalTool_v1.utils.InvalidFieldDataException;
@@ -25,33 +26,20 @@ public class TextFieldTemplate extends FieldTemplate{
 
     private Integer maxLength;
 
-    @Override
-    public void setValues(FieldTemplateRequest fieldTemplateRequest){
-        setBasicValues(fieldTemplateRequest);
 
-        this.setPlaceholder(fieldTemplateRequest.placeholder());
-        this.setMaxLength(fieldTemplateRequest.maxLength());
+    public TextFieldTemplate(TextFieldTemplateRequest request){
+
+        super(request);
+
+        this.setPlaceholder(request.placeholder());
+        this.setMaxLength(request.maxLength());
 
     }
 
-    @Transient
-    public FieldTemplateResponse getFieldTemplateResponse() {
 
-        return createResponse(
-                FieldType.TEXT,
-                placeholder,
-                maxLength,
-                null,
-                null,
-                null,
-                null,
-                List.of(),
-                null,
-                null,
-                null,
-                null,
-                this.getConditions()
-        );
+    @Override
+    public FieldTemplateResponse toResponse() {
+        return new TextFieldTemplateResponse(this);
     }
 
     @Override

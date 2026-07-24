@@ -1,6 +1,6 @@
 package com.medineti.internalTool_v1.model.Submission;
 
-import com.medineti.internalTool_v1.model.Template.FormTemplate;
+import com.medineti.internalTool_v1.model.Template.Form.FormTemplate;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

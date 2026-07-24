@@ -1,9 +1,11 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateResponse;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.IntegerFieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.IntegerFieldTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.Field;
 import com.medineti.internalTool_v1.model.Submission.IntegerField;
 import com.medineti.internalTool_v1.utils.InvalidFieldDataException;
@@ -25,33 +27,16 @@ public class IntegerFieldTemplate extends FieldTemplate{
 
     private Integer max;
 
-    @Override
-    public void setValues(FieldTemplateRequest fieldTemplateRequest){
+    public IntegerFieldTemplate(IntegerFieldTemplateRequest request){
 
-        this.setBasicValues(fieldTemplateRequest);
-        this.setMax(fieldTemplateRequest.max());
-        this.setMin(fieldTemplateRequest.min());
-
+        super(request);
+        this.setMax(request.max());
+        this.setMin(request.min());
     }
-    @Override
-    @Transient
-    public FieldTemplateResponse getFieldTemplateResponse() {
 
-        return createResponse(
-                FieldType.INTEGER,
-                null,
-                null,
-                min,
-                max,
-                null,
-                null,
-                List.of(),
-                null,
-                null,
-                null,
-                null,
-                this.getConditions()
-        );
+    @Override
+    public FieldTemplateResponse toResponse() {
+        return new IntegerFieldTemplateResponse(this);
     }
 
     @Override

@@ -1,7 +1,7 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
-import com.medineti.internalTool_v1.model.DTO.Template.FieldConditionRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldConditionResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldConditionRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldConditionResponse;
 import com.medineti.internalTool_v1.utils.FieldTemplateFactory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -65,7 +65,7 @@ public class FieldCondition {
                 this.getId() ,
                 this.getOperator() ,
                 this.getExpectedValue() ,
-                this.getTargetField().getFieldTemplateResponse()
+                this.getTargetField().toResponse()
         );
     }
 }

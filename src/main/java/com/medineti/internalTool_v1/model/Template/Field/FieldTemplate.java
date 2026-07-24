@@ -1,8 +1,14 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.*;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldConditionRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldConditionResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldOptionResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.Field;
+import com.medineti.internalTool_v1.model.Template.Heading.HeadingTemplate;
 import com.medineti.internalTool_v1.utils.InvalidFieldDataException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -32,8 +38,11 @@ public abstract class FieldTemplate {
 
     private boolean required;
 
+    // to be set by parent
     private Integer displayOrder;
 
+    // to be set by parent
+    // could be null
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_heading_id")
     private HeadingTemplate heading;
@@ -45,7 +54,8 @@ public abstract class FieldTemplate {
     )
     private List<FieldCondition> conditions = new ArrayList<>();
 
-    public void setBasicValues(FieldTemplateRequest fieldTemplateRequest){
+    protected FieldTemplate(FieldTemplateRequest fieldTemplateRequest){
+
         this.setFieldId(fieldTemplateRequest.fieldId());
         this.setLabel(fieldTemplateRequest.label());
         this.setDescription(fieldTemplateRequest.description());
@@ -58,56 +68,10 @@ public abstract class FieldTemplate {
             fieldCondition.setSourceField(this);
             this.conditions.add(fieldCondition) ;
         }
+
     }
 
-    abstract public void setValues(FieldTemplateRequest fieldTemplateRequest);
-
-    protected FieldTemplateResponse createResponse(
-            FieldType type,
-            String placeholder,
-            Integer maxLength,
-            Integer min,
-            Integer max,
-            LocalDate minDate,
-            LocalDate maxDate,
-            List<FieldOptionResponse> options,
-            Boolean multiple,
-            Integer maxFiles,
-            Integer maxFileSizeMb,
-            List<String> allowedExtensions ,
-            List<FieldCondition> conditions
-    ) {
-
-        // get response from each FieldCondition in conditions
-        List<FieldConditionResponse> fieldConditionResponses = new ArrayList<>() ;
-        for(FieldCondition fieldCondition : conditions ){
-            fieldConditionResponses.add((fieldCondition.getFieldConditionResponse())) ;
-        }
-
-        return new FieldTemplateResponse(
-                id,
-                fieldId,
-                label,
-                description,
-                type,
-                required,
-                displayOrder,
-                placeholder,
-                maxLength,
-                min,
-                max,
-                minDate,
-                maxDate,
-                options,
-                multiple,
-                maxFiles,
-                maxFileSizeMb,
-                allowedExtensions ,
-                fieldConditionResponses
-        );
-    }
-
-    abstract public FieldTemplateResponse getFieldTemplateResponse() ;
+    abstract public FieldTemplateResponse toResponse() ;
 
     public abstract Field createField(FieldRequest request)
             throws InvalidFieldDataException;

@@ -1,6 +1,6 @@
 package com.medineti.internalTool_v1.model.DTO.FormRetrieval;
 
-import com.medineti.internalTool_v1.model.DTO.Template.FormTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.form.FormTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.FormStatus;
 
 import java.util.List;

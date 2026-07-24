@@ -1,6 +1,6 @@
 package com.medineti.internalTool_v1.repo;
 
-import com.medineti.internalTool_v1.model.Template.FormTemplate;
+import com.medineti.internalTool_v1.model.Template.Form.FormTemplate;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

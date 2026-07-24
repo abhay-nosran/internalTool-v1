@@ -1,8 +1,7 @@
 package com.medineti.internalTool_v1.model.Submission;
 
 import com.medineti.internalTool_v1.model.DTO.FormRetrieval.FieldResponse;
-import com.medineti.internalTool_v1.model.DTO.FormRetrieval.FormResponse;
-import com.medineti.internalTool_v1.model.Template.FieldTemplate;
+import com.medineti.internalTool_v1.model.Template.Field.FieldTemplate;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,9 +1,11 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateResponse;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FileUploadFieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FileUploadFieldTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.Field;
 import com.medineti.internalTool_v1.model.Submission.FileUploadField;
 import com.medineti.internalTool_v1.utils.InvalidFieldDataException;
@@ -38,37 +40,18 @@ public class FileUploadFieldTemplate extends FieldTemplate {
     @ElementCollection
     private List<String> allowedExtensions = new ArrayList<>();
 
-    @Override
-    public void setValues(FieldTemplateRequest request) {
+    public FileUploadFieldTemplate(FileUploadFieldTemplateRequest request){
 
-        setBasicValues(request);
-
+        super(request);
         this.multiple = request.multiple();
         this.maxFiles = request.maxFiles();
         this.maxFileSizeMb = request.maxFileSizeMb();
         this.allowedExtensions = new ArrayList<>(request.allowedExtensions());
+
     }
 
-    @Override
-    @Transient
-    public FieldTemplateResponse getFieldTemplateResponse() {
-
-        return createResponse(
-                FieldType.FILE_UPLOAD,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                List.of(),
-
-                multiple,
-                maxFiles,
-                maxFileSizeMb,
-                allowedExtensions,
-                this.getConditions()
-        );
+    public FieldTemplateResponse toResponse(){
+        return new FileUploadFieldTemplateResponse(this) ;
     }
 
     @Override

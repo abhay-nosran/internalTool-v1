@@ -10,8 +10,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+@CrossOrigin
 @Controller
-@RequestMapping("/Form")
+@RequestMapping("/api/Form")
 public class FormController {
 
     @Autowired
@@ -30,5 +33,12 @@ public class FormController {
 
         FormResponse formResponse = formService.getForm(id) ;
         return new ResponseEntity<>(formResponse ,HttpStatus.OK) ;
+    }
+
+    @GetMapping(path = "")
+    public ResponseEntity<List<FormResponse>> getAllForm(){
+
+        List<FormResponse> responses = formService.getAllForms() ;
+        return new ResponseEntity<>(responses , HttpStatus.OK) ;
     }
 }

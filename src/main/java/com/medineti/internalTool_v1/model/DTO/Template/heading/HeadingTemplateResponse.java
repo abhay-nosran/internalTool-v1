@@ -1,6 +1,7 @@
-package com.medineti.internalTool_v1.model.DTO.Template;
+package com.medineti.internalTool_v1.model.DTO.Template.heading;
 
-import com.medineti.internalTool_v1.model.Template.HeadingType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
+import com.medineti.internalTool_v1.model.Template.Heading.HeadingType;
 
 import java.util.List;
 

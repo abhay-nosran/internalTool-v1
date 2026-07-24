@@ -1,43 +1,47 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.*;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldOptionRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.SelectFieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldOptionResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.SelectFieldTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.Field;
-import com.medineti.internalTool_v1.model.Submission.RadioField;
+import com.medineti.internalTool_v1.model.Submission.SelectField;
 import com.medineti.internalTool_v1.utils.InvalidFieldDataException;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Transient;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
 
-
-
 @Entity
 @Data
-public class RadioFieldTemplate extends FieldTemplate{
+@NoArgsConstructor
+public class SelectFieldTemplate extends FieldTemplate{
 
-    @OneToMany(
-            mappedBy = "parent",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "parent")
     private List<FieldOption> options = new ArrayList<>();
 
-    @Override
-    public void setValues(FieldTemplateRequest fieldTemplateRequest){
-        setBasicValues(fieldTemplateRequest);
+
+    public SelectFieldTemplate(SelectFieldTemplateRequest request){
+
+        super(request);
+
+        List<FieldOption> newOptions = new ArrayList<>();
 
         int displayOrder = 0 ;
-        for(FieldOptionRequest fieldOptionRequest : fieldTemplateRequest.options()){
-
+        for(FieldOptionRequest fieldOptionRequest : request.options()){
             FieldOption newFieldOption = this.createFieldOption(fieldOptionRequest , displayOrder++) ;
             newFieldOption.setParent(this);
-            this.options.add(newFieldOption) ;
+            newOptions.add(newFieldOption) ;
         }
+
+        this.setOptions(newOptions);
 
     }
 
@@ -51,32 +55,8 @@ public class RadioFieldTemplate extends FieldTemplate{
     }
 
     @Override
-    @Transient
-    public FieldTemplateResponse getFieldTemplateResponse() {
-
-        return createResponse(
-                FieldType.RADIO,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-
-                options.stream()
-                        .map(option -> new FieldOptionResponse(
-                                option.getId(),
-                                option.getLabel(),
-                                option.getValue()
-                        ))
-                        .toList(),
-
-                null,
-                null,
-                null,
-                null,
-                this.getConditions()
-        );
+    public FieldTemplateResponse toResponse() {
+        return new SelectFieldTemplateResponse(this);
     }
 
     @Override
@@ -96,7 +76,7 @@ public class RadioFieldTemplate extends FieldTemplate{
                         new InvalidFieldDataException("Invalid option selected.")
                 );
 
-        RadioField field = new RadioField();
+        SelectField field = new SelectField();
 
         field.setTemplate(this);
         field.setSelectedOption(option);

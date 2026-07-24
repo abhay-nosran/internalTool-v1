@@ -1,4 +1,4 @@
-package com.medineti.internalTool_v1.model.DTO.Template;
+package com.medineti.internalTool_v1.model.DTO.Template.field;
 
 public enum FieldType {
 
@@ -14,5 +14,9 @@ public enum FieldType {
 
     SELECT,
 
-    FILE_UPLOAD
+    FILE_UPLOAD ,
+
+    TABLE ,
+
+    GRID
 }

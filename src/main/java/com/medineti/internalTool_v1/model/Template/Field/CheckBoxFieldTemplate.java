@@ -1,7 +1,13 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.*;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.CheckBoxFieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldOptionRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.CheckBoxFieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldOptionResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.CheckBoxField;
 import com.medineti.internalTool_v1.model.Submission.Field;
 import com.medineti.internalTool_v1.model.Submission.SelectedOption;
@@ -11,6 +17,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Transient;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import tools.jackson.databind.JsonNode;
 
 
@@ -19,6 +26,7 @@ import java.util.List;
 
 @Entity
 @Data
+@NoArgsConstructor
 public class CheckBoxFieldTemplate extends FieldTemplate {
 
     @OneToMany(
@@ -26,21 +34,23 @@ public class CheckBoxFieldTemplate extends FieldTemplate {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<FieldOption> options = new ArrayList<>();
+    private List<FieldOption> options ;
 
-    @Override
-    public void setValues(FieldTemplateRequest fieldTemplateRequest){
-        setBasicValues(fieldTemplateRequest);
+    public CheckBoxFieldTemplate(CheckBoxFieldTemplateRequest request){
+
+        List<FieldOption> newOptions = new ArrayList<>();
+
+        // set the basic values
+        super(request) ;
 
         int displayOrder = 0 ;
-        for(FieldOptionRequest fieldOptionRequest : fieldTemplateRequest.options()){
-
+        for(FieldOptionRequest fieldOptionRequest : request.options()){
             FieldOption newFieldOption = this.createFieldOption(fieldOptionRequest , displayOrder++) ;
             newFieldOption.setParent(this);
-            this.options.add(newFieldOption) ;
-
+            newOptions.add(newFieldOption) ;
         }
 
+        this.setOptions(newOptions);
     }
 
     private FieldOption createFieldOption(FieldOptionRequest fieldOptionRequest , int displayOrder){
@@ -52,32 +62,8 @@ public class CheckBoxFieldTemplate extends FieldTemplate {
         return fieldOption ;
     }
 
-    @Transient
-    public FieldTemplateResponse getFieldTemplateResponse() {
-
-        return createResponse(
-                FieldType.CHECKBOX,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-
-                options.stream()
-                        .map(option -> new FieldOptionResponse(
-                                option.getId(),
-                                option.getLabel(),
-                                option.getValue()
-                        ))
-                        .toList(),
-
-                null,
-                null,
-                null,
-                null,
-                this.getConditions()
-        );
+    public FieldTemplateResponse toResponse(){
+        return new CheckBoxFieldTemplateResponse(this) ;
     }
 
     @Override

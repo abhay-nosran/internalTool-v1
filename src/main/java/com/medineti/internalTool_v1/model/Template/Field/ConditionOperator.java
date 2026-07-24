@@ -1,4 +1,4 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
 public enum ConditionOperator {
     EQUALS,

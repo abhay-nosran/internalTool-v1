@@ -1,9 +1,11 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldTemplateResponse;
-import com.medineti.internalTool_v1.model.DTO.Template.FieldType;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.DateFieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.DateFieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.response.FieldTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.field.FieldType;
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
+//import com.medineti.internalTool_v1.model.DTO.Template.field.request.DateFieldTemplateRequest;
 import com.medineti.internalTool_v1.model.Submission.DateField;
 import com.medineti.internalTool_v1.model.Submission.Field;
 import com.medineti.internalTool_v1.utils.InvalidFieldDataException;
@@ -26,33 +28,15 @@ public class DateFieldTemplate extends FieldTemplate{
 
     private LocalDate maxDate;
 
-    @Override
-    public void setValues(FieldTemplateRequest fieldTemplateRequest){
-        setBasicValues(fieldTemplateRequest);
+    public DateFieldTemplate(DateFieldTemplateRequest request){
+        super(request);
+        this.setMinDate(request.minDate());
+        this.setMaxDate(request.maxDate());
 
-        this.setMinDate(fieldTemplateRequest.minDate());
-        this.setMaxDate(fieldTemplateRequest.maxDate());
     }
 
-    @Override
-    @Transient
-    public FieldTemplateResponse getFieldTemplateResponse() {
-
-        return createResponse(
-                FieldType.DATE,
-                null,
-                null,
-                null,
-                null,
-                minDate,
-                maxDate,
-                List.of(),
-                null,
-                null,
-                null,
-                null,
-                this.getConditions()
-        );
+    public FieldTemplateResponse toResponse(){
+        return new DateFieldTemplateResponse(this) ;
     }
 
     @Override
@@ -90,4 +74,5 @@ public class DateFieldTemplate extends FieldTemplate{
 
         return field;
     }
+
 }

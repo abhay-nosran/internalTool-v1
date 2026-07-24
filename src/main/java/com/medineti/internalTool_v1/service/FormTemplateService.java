@@ -1,9 +1,13 @@
 package com.medineti.internalTool_v1.service;
 
-import com.medineti.internalTool_v1.model.DTO.Template.*;
-import com.medineti.internalTool_v1.model.Template.FieldTemplate;
-import com.medineti.internalTool_v1.model.Template.FormTemplate;
-import com.medineti.internalTool_v1.model.Template.HeadingTemplate;
+import com.medineti.internalTool_v1.model.DTO.Template.field.request.FieldTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.form.FormTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.form.FormTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.heading.HeadingTemplateRequest;
+import com.medineti.internalTool_v1.model.DTO.Template.heading.HeadingTemplateResponse;
+import com.medineti.internalTool_v1.model.Template.Field.FieldTemplate;
+import com.medineti.internalTool_v1.model.Template.Form.FormTemplate;
+import com.medineti.internalTool_v1.model.Template.Heading.HeadingTemplate;
 import com.medineti.internalTool_v1.repo.FormTemplateRepo;
 import com.medineti.internalTool_v1.repo.HeadingTemplateRepo;
 import com.medineti.internalTool_v1.utils.FieldTemplateFactory;
@@ -24,96 +28,15 @@ public class FormTemplateService {
     @Autowired
     private HeadingTemplateRepo headingTemplateRepo;
 
+    // To create the FormTemplate and written its Database id
     @Transactional
-    public void createFormTemplate(FormTemplateRequest formTemplateRequest) {
+    public Long createFormTemplate(FormTemplateRequest formTemplateRequest) {
 
         // Convert request to entity
-        FormTemplate formTemplate = getFormTemplateObject(formTemplateRequest);
-
-        // Find latest version
-        int version = formTemplateRepo
-                .findTopByFormIdOrderByVersionDesc(formTemplateRequest.formId())
-                .map(existing -> existing.getVersion() + 1)
-                .orElse(1);
-
-        // Set version
-        formTemplate.setVersion(version);
+        FormTemplate formTemplate = new FormTemplate(formTemplateRequest) ;
 
         // Save
-        formTemplateRepo.save(formTemplate);
-    }
-
-    private FormTemplate getFormTemplateObject(FormTemplateRequest formTemplateRequest){
-        // create a FormTemplate Object
-        FormTemplate formTemplate = new FormTemplate() ;
-
-        // add values
-        formTemplate.setFormId(formTemplateRequest.formId());
-        formTemplate.setName(formTemplateRequest.name());
-        formTemplate.setDescription(formTemplateRequest.description());
-
-        // initial values
-        formTemplate.setActive(true);
-        formTemplate.setVersion(1);
-
-
-        int displayOrder = 0 ;
-        // create headingTemplates
-        for(HeadingTemplateRequest heading : formTemplateRequest.headings()){
-
-            // create each heading
-            this.createHeadingTemplate(heading , formTemplate , displayOrder++) ;
-
-        }
-
-        return formTemplate ;
-    }
-
-    public HeadingTemplate createHeadingTemplate(HeadingTemplateRequest headingTemplateRequest , FormTemplate formTemplate , int displayOrder){
-
-        // create headingTemplate
-        HeadingTemplate headingTemplate = new HeadingTemplate() ;
-
-        // add this to formTemplate
-        formTemplate.getHeadings().add(headingTemplate) ;
-
-        // set initial values
-        headingTemplate.setHeadingId(headingTemplateRequest.headingId());
-        headingTemplate.setName(headingTemplateRequest.name());
-        headingTemplate.setDescription(headingTemplateRequest.description());
-        headingTemplate.setType(headingTemplateRequest.headingType());
-        headingTemplate.setDisplayOrder(displayOrder);
-        headingTemplate.setFormTemplate(formTemplate);
-
-        displayOrder = 0 ;
-
-        // set the headings
-        for(HeadingTemplateRequest heading : headingTemplateRequest.headings()){
-
-            HeadingTemplate newHeadingTemplate = this.createHeadingTemplate(heading , formTemplate , displayOrder++) ;
-            newHeadingTemplate.setParent(headingTemplate);
-            headingTemplate.getHeadings().add(newHeadingTemplate) ;
-        }
-
-        displayOrder = 0 ;
-        // set the fields
-        for(FieldTemplateRequest field : headingTemplateRequest.fields()){
-            // create each fieldTemplate and add it to the heading
-            FieldTemplate newFieldTemplate = this.createFieldTemplate(field , displayOrder++) ;
-            newFieldTemplate.setHeading(headingTemplate);
-            headingTemplate.getFields().add(newFieldTemplate) ;
-        }
-        // add it to list of headings
-        return headingTemplate ;
-    }
-
-    public FieldTemplate createFieldTemplate(FieldTemplateRequest fieldTemplateRequest , int displayOrder){
-
-        // check the type of FieldTemplate to be created
-        FieldTemplate fieldTemplate = FieldTemplateFactory.generateFieldTemplate(fieldTemplateRequest);
-        fieldTemplate.setDisplayOrder(displayOrder);
-
-        return fieldTemplate ;
+        return (formTemplateRepo.save(formTemplate)).getId();
     }
 
     public FormTemplateResponse getFormTemplate(Long formId) throws ResourceNotFoundException {
@@ -145,14 +68,14 @@ public class FormTemplateService {
         return formTemplateResponses ;
     }
 
-    FormTemplateResponse getFormTemplateResponse(FormTemplate formTemplate){
+    public FormTemplateResponse getFormTemplateResponse(FormTemplate formTemplate){
         // get the headings with the given of the formId
-        List<HeadingTemplate> headings = headingTemplateRepo.findRootHeadingsByFormId(formTemplate.getFormId()) ;
+        List<HeadingTemplate> headings = headingTemplateRepo.findRootHeadingsById(formTemplate.getId()) ;
 
         // iterate and get HeadingTemplateResponse for each heading
         List<HeadingTemplateResponse> headingResponses = new ArrayList<>();
         for(HeadingTemplate heading : headings){
-            headingResponses.add(heading.getHeadingTemplateResponse()) ;
+            headingResponses.add(heading.toResponse()) ;
         }
 
         return new FormTemplateResponse(
@@ -161,7 +84,6 @@ public class FormTemplateService {
                 formTemplate.getName() ,
                 formTemplate.getDescription() ,
                 formTemplate.getVersion() ,
-                formTemplate.isActive() ,
                 headingResponses
         );
     }

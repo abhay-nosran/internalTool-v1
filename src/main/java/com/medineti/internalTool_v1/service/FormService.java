@@ -4,21 +4,17 @@ import com.medineti.internalTool_v1.model.DTO.FormRetrieval.FieldResponse;
 import com.medineti.internalTool_v1.model.DTO.FormRetrieval.FormResponse;
 import com.medineti.internalTool_v1.model.DTO.Submission.FieldRequest;
 import com.medineti.internalTool_v1.model.DTO.Submission.FormRequest;
-import com.medineti.internalTool_v1.model.DTO.Template.FormTemplateResponse;
+import com.medineti.internalTool_v1.model.DTO.Template.form.FormTemplateResponse;
 import com.medineti.internalTool_v1.model.Submission.Field;
 import com.medineti.internalTool_v1.model.Submission.Form;
-import com.medineti.internalTool_v1.model.Submission.FormStatus;
-import com.medineti.internalTool_v1.model.Template.FieldTemplate;
-import com.medineti.internalTool_v1.model.Template.FormTemplate;
+import com.medineti.internalTool_v1.model.Template.Field.FieldTemplate;
 import com.medineti.internalTool_v1.repo.FieldTemplateRepo;
 import com.medineti.internalTool_v1.repo.FormRepo;
 import com.medineti.internalTool_v1.repo.FormTemplateRepo;
-import jakarta.persistence.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,4 +82,17 @@ public class FormService {
 
         return new FormResponse(form.getId() , formTemplateResponse , form.getStatus() , responses) ;
     }
+
+    public List<FormResponse> getAllForms(){
+
+        List<Long> ids = formRepo.findAllFormIds() ;
+        List<FormResponse> responses = new ArrayList<>() ;
+
+        for (Long id : ids){
+            responses.add(this.getForm(id)) ;
+        }
+
+        return responses ;
+    }
+
 }

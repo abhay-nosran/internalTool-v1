@@ -1,6 +1,5 @@
-package com.medineti.internalTool_v1.model.Template;
+package com.medineti.internalTool_v1.model.Template.Field;
 
-import com.medineti.internalTool_v1.model.Submission.SelectedOption;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,7 +24,6 @@ public class FieldOption {
     @ManyToOne
     @JoinColumn(name = "parent_field_id")
     private FieldTemplate parent ;
-
 
 }
 
